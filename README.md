@@ -56,7 +56,7 @@ curl localhost:5000/summary
 
 ## Bağlantılar
 
-- Kanban panosu: _(URL'yi buraya ekleyin)_
+- Kanban panosu: https://trello.com/b/jNcWPvaE/bagis-takip-kanban
 - Canlı uygulama: _(Cloud deployment sonrası ekleyin)_
 - Mimari: [docs/architecture.md](docs/architecture.md)
 - CI: `.github/workflows/ci.yml`
