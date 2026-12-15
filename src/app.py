@@ -80,7 +80,13 @@ def create_app(db_path=None):
             log.exception("Health check başarısız")
             return jsonify({"status": "error"}), 500
         return jsonify({"status": "ok"})
-
+    @app.get("/")
+    def index():
+        return jsonify({
+            "service": "Bağış ve Yardım Takip Sistemi",
+            "endpoints": ["/health", "/categories", "/donations",
+                          "/distributions", "/summary"],
+        })
     # ---- Fonksiyon 1: Yardım kategorisi ---------------------------------
     @app.get("/categories")
     def list_categories():
