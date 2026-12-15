@@ -19,3 +19,17 @@ jobs:
         run: pip install -r requirements.txt
       - name: Testleri çalıştır
         run: pytest -v
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Docker image build
+        run: docker build -t bagis-yardim-takip .
+      - name: Container çalıştır ve health check
+        run: |
+          docker run -d -p 8000:8000 --name app bagis-yardim-takip
+          sleep 5
+          curl -f http://localhost:8000/health
+          docker logs app
