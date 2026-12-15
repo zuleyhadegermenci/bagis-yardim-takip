@@ -57,6 +57,7 @@ curl localhost:5000/summary
 ## Bağlantılar
 
 - Kanban panosu: https://trello.com/b/jNcWPvaE/bagis-takip-kanban
-- Canlı uygulama: _(Cloud deployment sonrası ekleyin)_
+- Canlı uygulama: https://bagis-yardim-takip.onrender.com
 - Mimari: [docs/architecture.md](docs/architecture.md)
 - CI: `.github/workflows/ci.yml`
+  
