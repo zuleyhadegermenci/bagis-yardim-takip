@@ -1,8 +1,12 @@
 # Bağış ve Yardım Takip Sistemi
 
+[![CI](https://github.com/zuleyhadegermenci/bagis-yardim-takip/actions/workflows/ci.yml/badge.svg)](https://github.com/zuleyhadegermenci/bagis-yardim-takip/actions/workflows/ci.yml)
+
 Sivil toplum kuruluşları için bağış kayıtlarının ve yardım dağıtımlarının takip edildiği küçük bir web servisi (REST API).
 
-**Teknolojiler:** Python 3.12, Flask, SQLite, pytest, Docker, GitHub Actions
+**Canlı uygulama:** https://bagis-yardim-takip.onrender.com
+
+**Teknolojiler:** Python 3.12, Flask, SQLite, pytest, Docker, GitHub Actions, Render
 
 ## Temel Fonksiyonlar
 
@@ -25,14 +29,14 @@ Sivil toplum kuruluşları için bağış kayıtlarının ve yardım dağıtıml
 ```bash
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 python -m src.app                # http://localhost:5000
 ```
 
 ### Testler
 
 ```bash
-pytest -v
+python -m pytest -v
 ```
 
 ### Docker
@@ -45,6 +49,8 @@ curl http://localhost:8000/health
 
 ## Örnek Kullanım
 
+Yerelde (`localhost:5000`) ya da canlı adreste aynı istekler çalışır.
+
 ```bash
 curl -X POST localhost:5000/categories -H "Content-Type: application/json" -d '{"name":"Gıda"}'
 curl -X POST localhost:5000/donations -H "Content-Type: application/json" \
@@ -54,10 +60,28 @@ curl -X POST localhost:5000/distributions -H "Content-Type: application/json" \
 curl localhost:5000/summary
 ```
 
+Windows PowerShell ile canlı uygulamayı deneme:
+
+```powershell
+Invoke-RestMethod -Method Post -Uri https://bagis-yardim-takip.onrender.com/categories -ContentType "application/json" -Body '{"name":"Gida"}'
+Invoke-RestMethod -Uri https://bagis-yardim-takip.onrender.com/summary
+```
+
+## CI/CD ve Bulut Dağıtımı
+
+```
+git push (main) ──► GitHub Actions: pytest ──► Docker build + health check
+                └─► Render: Docker imajı build edilir ──► canlı yayın
+```
+
+- **CI:** Her push ve pull request'te testler çalışır, ardından Docker imajı build edilip container içinde `/health` kontrol edilir (`.github/workflows/ci.yml`).
+- **CD:** Render, `main` dalındaki her commit'te imajı otomatik yeniden build edip yayına alır (Auto-Deploy).
+- **İzleme:** Render, `/health` yolunu düzenli olarak kontrol eder. Gunicorn istek ve hata logları Render Logs sekmesinde görülür.
+- **Not:** Ücretsiz plan, hareketsizlikten sonra servisi uyutur (ilk istek 30–60 sn sürebilir) ve SQLite verisi kalıcı değildir; yeniden deploy veya uyku sonrası veriler sıfırlanabilir.
+
 ## Bağlantılar
 
 - Kanban panosu: https://trello.com/b/jNcWPvaE/bagis-takip-kanban
-- Canlı uygulama: https://bagis-yardim-takip.onrender.com
+- Canlı uygulama (Render): https://bagis-yardim-takip.onrender.com
 - Mimari: [docs/architecture.md](docs/architecture.md)
 - CI: `.github/workflows/ci.yml`
-  
