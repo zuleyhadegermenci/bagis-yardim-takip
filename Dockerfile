@@ -18,5 +18,4 @@ EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=3s \
   CMD python -c "import urllib.request,os;urllib.request.urlopen('http://localhost:'+os.environ.get('PORT','8000')+'/health')" || exit 1
-
-CMD ["sh", "-c", "gunicorn -b 0.0.0.0:${PORT} 'src.app:create_app()'"]
+CMD ["sh", "-c", "gunicorn --access-logfile - --error-logfile - -b 0.0.0.0:${PORT} 'src.app:create_app()'"]
