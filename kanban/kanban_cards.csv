@@ -1,0 +1,73 @@
+﻿Title,Status,Label,Week,Description,Acceptance Criteria,Evidence
+[W1] Gereksinimlerin belirlenmesi,To Do,Development,W1,Bağış ve yardım takip sisteminin fonksiyonel gereksinimleri (FR1-FR5) yazılır.,"- README'de 5 gereksinim listelenmiş
+- 3-5 temel fonksiyon belirlenmiş
+- Gereksinimler commit'lenmiş",README.md commit bağlantısı
+[W1] Git deposunun kurulması,To Do,Git,W1,"GitHub/GitLab'da repo açılır, .gitignore ve klasör yapısı eklenir.","- Repo oluşturulmuş ve erişilebilir
+- main dalı mevcut
+- .gitignore eklenmiş","Repository URL, ilk commit"
+[W1] README ilk sürümü,To Do,Documentation,W1,"README'ye proje tanımı, fonksiyonlar ve kurulum adımları yazılır.","- Proje tanımı var
+- Kurulum ve çalıştırma adımları var
+- Fonksiyon listesi var",README.md commit bağlantısı
+[W1] Mimari ve veri modeli tasarımı,To Do,Development,W1,"Uygulama mimarisi, tablolar ve ilişkiler docs/architecture.md'de belgelenir.","- 3 tablo ve ilişkileri tanımlı
+- API uç noktaları listelenmiş
+- Dosya repoda",docs/architecture.md commit bağlantısı
+[W1] Kanban panosunun kurulması,To Do,Documentation,W1,"Panoda To Do/In Progress/Done sütunları ve etiketler oluşturulur, 8 haftalık kartlar eklenir.","- 3 sütun mevcut
+- Development ve DevOps kartları To Do'da
+- Pano URL'si OnlineBeykoz'a bildirilmiş","Kanban Board URL, Hafta 1 snapshot"
+[W2] Flask iskeleti ve SQLite şeması,To Do,Development,W2,Flask uygulaması ve veritabanı tabloları oluşturulur.,"- Uygulama yerel çalışıyor
+- Tablolar otomatik oluşuyor
+- /health 200 dönüyor","Commit, çalışan uygulama ekran görüntüsü"
+[W2] Fonksiyon 1: Yardım kategorisi,To Do,Development,W2,Kategori ekleme ve listeleme uç noktaları kodlanır.,"- POST /categories kayıt ekliyor
+- Aynı isim 409 dönüyor
+- GET /categories listeliyor","Commit bağlantısı, curl çıktısı"
+[W2] Fonksiyon 2: Bağış kaydı,To Do,Development,W2,Bağış ekleme ve listeleme uç noktaları kodlanır.,"- Geçerli bağış kaydediliyor
+- Negatif tutar ve geçersiz kategori reddediliyor
+- Liste çalışıyor","Commit bağlantısı, curl çıktısı"
+[W2] Fonksiyon 3: Dağıtım takibi,To Do,Development,W2,Yardım dağıtım kaydı ve listeleme uç noktaları kodlanır.,"- Geçerli dağıtım kaydediliyor
+- Doğrulama kuralları çalışıyor
+- Liste çalışıyor","Commit bağlantısı, curl çıktısı"
+[W2] Fonksiyon 4: Özet rapor,To Do,Development,W2,"Kategori bazında bağış, dağıtım ve bakiye hesaplayan /summary yazılır.","- Bakiye = bağış - dağıtım doğru hesaplanıyor
+- Toplamlar doğru
+- Kategorisiz durumda boş liste dönüyor","Commit bağlantısı, /summary çıktısı"
+[W3] Feature branch ve Pull Request akışı,To Do,Git,W3,"Her fonksiyon için ayrı dal açılır, Pull Request ile main'e birleştirilir.","- En az 2 feature branch
+- En az 2 PR merge edilmiş
+- Anlamlı commit mesajları","PR bağlantıları, branch listesi"
+[W3] Fonksiyonların entegrasyonu,To Do,Development,W3,"Kategori, bağış, dağıtım ve rapor akışı uçtan uca birlikte denenir.","- Senaryo: kategori>bağış>dağıtım>özet çalışıyor
+- Tutarsızlık yok","Entegrasyon demo çıktısı, commit"
+[W3] Hata düzeltme ve iyileştirmeler (1),To Do,Development,W3,Entegrasyonda bulunan hatalar ve doğrulama eksikleri giderilir.,"- Bulunan hatalar issue olarak kayıtlı
+- Düzeltmeler PR ile birleştirilmiş",Issue ve PR bağlantıları
+[W4] Otomatik testler (pytest),To Do,Testing,W4,Temel fonksiyonlar için en az 3 otomatik test yazılır.,"- En az 3 test mevcut
+- Testler yerelde geçiyor
+- Hatalı girdi testleri var","pytest çıktısı, commit"
+[W4] CI pipeline (GitHub Actions),To Do,CI/CD,W4,Push ve PR'da testleri çalıştıran workflow kurulur.,"- ci.yml repoda
+- Pipeline her push'ta çalışıyor
+- Başarılı çalıştırma var",Actions çalıştırma bağlantısı
+[W5] Dockerfile yazımı,To Do,Docker,W5,Uygulama için Dockerfile ve HEALTHCHECK hazırlanır.,"- Dockerfile repoda
+- Image hatasız build ediliyor
+- Veri için volume tanımlı","Dockerfile commit, build çıktısı"
+[W5] Container çalıştırma ve doğrulama,To Do,Docker,W5,Image'dan container çalıştırılıp uç noktalar test edilir.,"- docker run ile uygulama açılıyor
+- /health ok dönüyor
+- README'de Docker adımları var",docker run/curl çıktısı
+[W5] Pipeline'a Docker build adımı,To Do,CI/CD,W5,CI'a docker build işi eklenir.,"- Docker build job'ı çalışıyor
+- Hata varsa pipeline kırmızı",Actions çalıştırma bağlantısı
+[W6] Bulut platformu seçimi,To Do,Cloud,W6,Render/Railway/Azure vb. bir PaaS seçilir ve gerekçesi yazılır.,"- Platform seçilmiş
+- Hesap ve proje açılmış
+- Gerekçe README/docs'ta",Platform proje ekran görüntüsü
+[W6] Cloud deployment,To Do,Cloud,W6,Uygulama seçilen platforma dağıtılır.,"- Uygulama herkese açık URL'de çalışıyor
+- /health canlıda ok
+- URL README'de","Canlı URL, deployment logu"
+[W7] Sürekli dağıtım (CD),To Do,CI/CD,W7,main'e merge sonrası otomatik deploy kurulur.,"- Merge sonrası deploy tetikleniyor
+- Başarılı deploy kaydı var","Deploy geçmişi, Actions bağlantısı"
+[W7] Loglama,To Do,Monitoring,W7,Önemli işlemler loglanır ve bulut log ekranından izlenir.,"- Bağış/dağıtım logları görünüyor
+- Hata durumları loglanıyor",Bulut log ekran görüntüsü
+[W7] Health check ve izleme,To Do,Monitoring,W7,/health üzerinden periyodik sağlık kontrolü ve metrik izleme yapılır.,"- Platform health check tanımlı
+- Servis durumu panelde görünüyor",Health check/metrik ekran görüntüsü
+[W7] Hata düzeltme ve iyileştirmeler (2),To Do,Development,W7,"Canlıda bulunan hatalar giderilir, küçük iyileştirmeler yapılır.","- Hatalar issue ile takipli
+- Düzeltmeler canlıya alınmış",Issue/PR bağlantıları
+[W8] Fonksiyonel testler ve son kontroller,To Do,Testing,W8,Tüm fonksiyonlar canlı ortamda uçtan uca denenir.,"- Tüm FR'ler canlıda doğrulanmış
+- Tüm testler geçiyor","Test sonuçları, canlı demo notları"
+[W8] Dokümantasyonun tamamlanması,To Do,Documentation,W8,"README ve architecture.md güncellenir, bağlantılar eklenir.","- Kurulum/çalıştırma güncel
+- Canlı URL ve Kanban URL'si var
+- Mimari güncel",README ve docs commit
+[W8] Final sunum ve canlı demo,To Do,Documentation,W8,"Final sunumu hazırlanır, canlı demo prova edilir.","- Demo akışı hazır
+- Done kartları kanıtlarıyla gösterilebilir","Sunum dosyası, demo kaydı"

@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bağış ve Yardım Takip Sistemi</title>
+<style>
+  :root {
+    --bg: #f5f7f6;
+    --surface: #ffffff;
+    --text: #1b2723;
+    --muted: #5d6b66;
+    --line: #e1e7e4;
+    --primary: #0f766e;
+    --primary-ink: #ffffff;
+    --primary-soft: #dff1ee;
+    --amber: #b45309;
+    --amber-soft: #fdf0d9;
+    --danger: #b42318;
+    --danger-soft: #fde8e6;
+    --ok: #15803d;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(16, 40, 34, .06), 0 4px 16px rgba(16, 40, 34, .05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1513;
+      --surface: #16201c;
+      --text: #e7efeb;
+      --muted: #9aaaa3;
+      --line: #263530;
+      --primary: #2dd4bf;
+      --primary-ink: #03231f;
+      --primary-soft: #12332e;
+      --amber: #f5b45a;
+      --amber-soft: #3a2a10;
+      --danger: #ff8a80;
+      --danger-soft: #3b1815;
+      --ok: #5fd68b;
+      --shadow: none;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e1513; --surface: #16201c; --text: #e7efeb; --muted: #9aaaa3;
+    --line: #263530; --primary: #2dd4bf; --primary-ink: #03231f; --primary-soft: #12332e;
+    --amber: #f5b45a; --amber-soft: #3a2a10; --danger: #ff8a80; --danger-soft: #3b1815;
+    --ok: #5fd68b; --shadow: none;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 56px; }
+
+  header.top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; padding: 28px 0 20px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .logo {
+    width: 42px; height: 42px; border-radius: 12px; flex: none;
+    background: var(--primary); color: var(--primary-ink);
+    display: grid; place-items: center;
+  }
+  h1 { font-size: 1.25rem; line-height: 1.2; margin: 0; letter-spacing: -.01em; }
+  .sub { margin: 2px 0 0; color: var(--muted); font-size: .875rem; }
+  .status {
+    display: inline-flex; align-items: center; gap: 8px; font-size: .8125rem;
+    color: var(--muted); padding: 6px 12px; border: 1px solid var(--line);
+    border-radius: 999px; background: var(--surface);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .status[data-state="ok"] .dot { background: var(--ok); }
+  .status[data-state="err"] .dot { background: var(--danger); }
+  .status[data-state="wait"] .dot { background: var(--amber); animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+
+  .banner {
+    display: none; margin: 0 0 16px; padding: 12px 16px; border-radius: var(--radius);
+    background: var(--amber-soft); color: var(--amber); font-size: .9rem;
+  }
+  .banner.show { display: block; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .stat {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow);
+  }
+  .stat .label { color: var(--muted); font-size: .8125rem; font-weight: 500; }
+  .stat .value {
+    font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em;
+    margin-top: 4px; font-variant-numeric: tabular-nums;
+  }
+  .stat.main { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
+  .stat.main .label { color: inherit; opacity: .85; }
+
+  section.card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 20px; margin-top: 18px; box-shadow: var(--shadow);
+  }
+  h2 { font-size: 1rem; margin: 0 0 14px; letter-spacing: -.005em; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .card-head h2 { margin: 0; }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+  .cols > section.card { margin-top: 0; }
+
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { color: var(--muted); font-weight: 500; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .table-scroll { overflow-x: auto; }
+  .neg { color: var(--danger); font-weight: 600; }
+
+  .bar { height: 8px; background: var(--primary-soft); border-radius: 999px; overflow: hidden; min-width: 80px; }
+  .bar > span { display: block; height: 100%; background: var(--primary); border-radius: 999px; }
+  .bar.over > span { background: var(--danger); }
+
+  form { display: grid; gap: 12px; }
+  label { display: grid; gap: 5px; font-size: .8125rem; font-weight: 500; color: var(--muted); }
+  input, select, textarea {
+    font: inherit; color: var(--text); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%;
+    min-height: 44px;
+  }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, .tab:focus-visible {
+    outline: 2px solid var(--primary); outline-offset: 2px;
+  }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  button.btn {
+    font: inherit; font-weight: 600; cursor: pointer; min-height: 44px;
+    background: var(--primary); color: var(--primary-ink);
+    border: 0; border-radius: 10px; padding: 10px 16px;
+  }
+  button.btn:hover { filter: brightness(1.06); }
+  button.btn:disabled { opacity: .5; cursor: not-allowed; }
+  button.btn.ghost { background: transparent; color: var(--primary); border: 1px solid var(--line); }
+  .hint { font-size: .8125rem; color: var(--muted); margin: -4px 0 0; min-height: 1.2em; }
+  .hint.warn { color: var(--amber); }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  fieldset:disabled { opacity: .55; }
+
+  .inline-form { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+  .inline-form label { flex: 1 1 220px; }
+
+  .tabs { display: inline-flex; padding: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+  .tab {
+    font: inherit; font-size: .875rem; font-weight: 500; cursor: pointer;
+    background: transparent; border: 0; color: var(--muted);
+    padding: 7px 14px; border-radius: 7px; min-height: 36px;
+  }
+  .tab[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+
+  .empty { color: var(--muted); text-align: center; padding: 28px 8px; font-size: .9rem; }
+  .chip { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-size: .78rem; font-weight: 600; }
+  .muted { color: var(--muted); }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px);
+    max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 12px;
+    background: var(--text); color: var(--bg); font-size: .9rem; font-weight: 500;
+    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 10;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  #toast.error { background: var(--danger); color: #fff; }
+
+  footer { margin-top: 28px; color: var(--muted); font-size: .8125rem; text-align: center; }
+  footer a { color: var(--primary); }
+
+  @media (max-width: 820px) {
+    .cols { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .stats { grid-template-columns: 1fr; }
+    .row2 { grid-template-columns: 1fr; }
+    .stat .value { font-size: 1.4rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dot, #toast { animation: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+      </div>
+      <div>
+        <h1>Bağış ve Yardım Takip Sistemi</h1>
+        <p class="sub">Toplanan, dağıtılan ve kalan yardımlar</p>
+      </div>
+    </div>
+    <div class="status" id="status" data-state="wait" role="status">
+      <span class="dot"></span><span id="status-text">Bağlanılıyor…</span>
+    </div>
+  </header>
+
+  <div class="banner" id="banner" role="status">
+    Ücretsiz sunucu uykudan uyanıyor, ilk açılış 30–60 saniye sürebilir. Lütfen bekleyin.
+  </div>
+
+  <div class="stats" aria-label="Genel özet">
+    <div class="stat main"><div class="label">Toplam bağış</div><div class="value" id="t-donated">–</div></div>
+    <div class="stat"><div class="label">Dağıtılan yardım</div><div class="value" id="t-distributed">–</div></div>
+    <div class="stat"><div class="label">Kalan bakiye</div><div class="value" id="t-balance">–</div></div>
+  </div>
+
+  <section class="card" aria-labelledby="h-cat">
+    <div class="card-head"><h2 id="h-cat">Kategori bazında durum</h2></div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Kategori</th><th class="num">Bağış</th><th class="num">Dağıtılan</th>
+            <th class="num">Bakiye</th><th style="width:22%">Dağıtım oranı</th>
+          </tr>
+        </thead>
+        <tbody id="cat-body"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="cat-empty" hidden>Henüz kategori yok. Aşağıdan ilk yardım kategorisini ekleyin.</div>
+
+    <form id="form-cat" class="inline-form" style="margin-top:16px" autocomplete="off">
+      <label>Yeni kategori
+        <input name="name" required maxlength="60" placeholder="Örn. Gıda, Eğitim, Sağlık">
+      </label>
+      <button class="btn ghost" type="submit">Kategori ekle</button>
+    </form>
+  </section>
+
+  <div class="cols">
+    <section class="card" aria-labelledby="h-don">
+      <h2 id="h-don">Bağış kaydet</h2>
+      <form id="form-don" autocomplete="off">
+        <fieldset id="fs-don" class="form-fields" style="display:grid;gap:12px">
+          <label>Bağışçı adı
+            <input name="donor_name" required maxlength="80" placeholder="Ad Soyad">
+          </label>
+          <div class="row2">
+            <label>Tutar (₺)
+              <input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" required placeholder="0,00">
+            </label>
+            <label>Kategori
+              <select name="category_id" required></select>
+            </label>
+          </div>
+          <label>Not (isteğe bağlı)
+            <input name="note" maxlength="200">
+          </label>
+          <button class="btn" type="submit">Bağışı kaydet</button>
+        </fieldset>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="h-dist">
+      <h2 id="h-dist">Yardım dağıt</h2>
+      <form id="form-dist" autocomplete="off">
+        <fieldset id="fs-dist" class="form-fields" style="display:grid;gap:12px">
+          <label>Yardım alan
+            <input name="beneficiary" required maxlength="80" placeholder="Kişi ya da aile">
+          </label>
+          <div class="row2">
+            <label>Tutar (₺)
+              <input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" required placeholder="0,00">
+            </label>
+            <label>Kategori
+              <select name="category_id" required></select>
+            </label>
+          </div>
+          <p class="hint" id="dist-hint"></p>
+          <label>Not (isteğe bağlı)
+            <input name="note" maxlength="200">
+          </label>
+          <button class="btn" type="submit">Dağıtımı kaydet</button>
+        </fieldset>
+      </form>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="h-rec">
+    <div class="card-head">
+      <h2 id="h-rec">Son kayıtlar</h2>
+      <div class="tabs" role="tablist" aria-label="Kayıt türü">
+        <button class="tab" role="tab" id="tab-don" aria-selected="true" aria-controls="panel">Bağışlar</button>
+        <button class="tab" role="tab" id="tab-dist" aria-selected="false" aria-controls="panel" tabindex="-1">Dağıtımlar</button>
+      </div>
+    </div>
+    <div id="panel" role="tabpanel" class="table-scroll">
+      <table>
+        <thead id="rec-head"></thead>
+        <tbody id="rec-body"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="rec-empty" hidden></div>
+  </section>
+
+  <footer>
+    API uç noktaları: <a href="/summary">/summary</a> · <a href="/categories">/categories</a> ·
+    <a href="/donations">/donations</a> · <a href="/distributions">/distributions</a> · <a href="/health">/health</a>
+  </footer>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = (sel, el = document) => el.querySelector(sel);
+  const money = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 2 });
+  const fmt = (n) => money.format(Number(n) || 0);
+  const fmtDate = (s) => {
+    const d = new Date(s);
+    return isNaN(d) ? (s || "") : d.toLocaleDateString("tr-TR");
+  };
+
+  const state = { summary: null, categories: [], donations: [], distributions: [], tab: "don" };
+
+  // ---- küçük yardımcılar --------------------------------------------------
+  let toastTimer;
+  function toast(msg, isError = false) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.toggle("error", isError);
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), isError ? 5000 : 2600);
+  }
+
+  function setStatus(kind, text) {
+    const el = $("#status");
+    el.dataset.state = kind;
+    $("#status-text").textContent = text;
+  }
+
+  async function api(path, options) {
+    const res = await fetch(path, options);
+    let body = null;
+    try { body = await res.json(); } catch (_) { /* gövde yok */ }
+    if (!res.ok) {
+      const err = new Error((body && body.error) || ("İstek başarısız (" + res.status + ")"));
+      err.status = res.status;
+      throw err;
+    }
+    return body;
+  }
+
+  const postJson = (path, payload) =>
+    api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+
+  function el(tag, props = {}, ...children) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (k === "class") node.className = v;
+      else if (k === "text") node.textContent = v;
+      else node.setAttribute(k, v);
+    }
+    for (const c of children) node.append(c);
+    return node;
+  }
+
+  const catName = (id) => (state.categories.find((c) => c.id === id) || {}).name || "–";
+
+  // ---- veri yükleme -------------------------------------------------------
+  async function loadAll() {
+    const slow = setTimeout(() => $("#banner").classList.add("show"), 3000);
+    try {
+      const [summary, categories, donations, distributions] = await Promise.all([
+        api("/summary"), api("/categories"), api("/donations"), api("/distributions"),
+      ]);
+      Object.assign(state, { summary, categories, donations, distributions });
+      setStatus("ok", "Sistem çalışıyor");
+      render();
+    } catch (e) {
+      setStatus("err", "Sunucuya ulaşılamadı");
+      toast(e.message, true);
+    } finally {
+      clearTimeout(slow);
+      $("#banner").classList.remove("show");
+    }
+  }
+
+  // ---- çizim --------------------------------------------------------------
+  function render() {
+    renderStats();
+    renderCategories();
+    renderSelects();
+    renderRecords();
+  }
+
+  function renderStats() {
+    const s = state.summary;
+    $("#t-donated").textContent = fmt(s.total_donated);
+    $("#t-distributed").textContent = fmt(s.total_distributed);
+    const bal = $("#t-balance");
+    bal.textContent = fmt(s.total_balance);
+    bal.classList.toggle("neg", s.total_balance < 0);
+  }
+
+  function renderCategories() {
+    const body = $("#cat-body");
+    body.replaceChildren();
+    const items = state.summary.categories;
+    $("#cat-empty").hidden = items.length > 0;
+    $("table", $("#cat-body").closest(".table-scroll")).hidden = items.length === 0;
+    for (const c of items) {
+      const pct = c.donated > 0 ? Math.min(100, (c.distributed / c.donated) * 100) : 0;
+      const over = c.balance < 0;
+      const bar = el("div", { class: "bar" + (over ? " over" : "") },
+        el("span", { style: "width:" + (over ? 100 : pct).toFixed(1) + "%" }));
+      bar.setAttribute("role", "img");
+      bar.setAttribute("aria-label", "Dağıtım oranı yüzde " + Math.round(pct));
+      body.append(el("tr", {},
+        el("td", { text: c.name }),
+        el("td", { class: "num", text: fmt(c.donated) }),
+        el("td", { class: "num", text: fmt(c.distributed) }),
+        el("td", { class: "num" + (over ? " neg" : ""), text: fmt(c.balance) }),
+        el("td", {}, bar)));
+    }
+  }
+
+  function renderSelects() {
+    const has = state.categories.length > 0;
+    for (const form of [$("#form-don"), $("#form-dist")]) {
+      const sel = form.elements.category_id;
+      const previous = sel.value;
+      sel.replaceChildren();
+      if (!has) sel.append(el("option", { value: "", text: "Önce kategori ekleyin" }));
+      for (const c of state.categories) sel.append(el("option", { value: String(c.id), text: c.name }));
+      if (previous && state.categories.some((c) => String(c.id) === previous)) sel.value = previous;
+    }
+    $("#fs-don").disabled = !has;
+    $("#fs-dist").disabled = !has;
+    updateDistHint();
+  }
+
+  function updateDistHint() {
+    const form = $("#form-dist");
+    const hint = $("#dist-hint");
+    hint.classList.remove("warn");
+    const id = Number(form.elements.category_id.value);
+    const cat = state.summary && state.summary.categories.find((c) => c.category_id === id);
+    if (!cat) { hint.textContent = ""; return; }
+    const amount = parseFloat(form.elements.amount.value);
+    if (amount > cat.balance) {
+      hint.textContent = "Dikkat: bu kategoride kalan " + fmt(cat.balance) + ". Bu tutar bakiyeyi aşıyor.";
+      hint.classList.add("warn");
+    } else {
+      hint.textContent = "Bu kategoride kalan bakiye: " + fmt(cat.balance);
+    }
+  }
+
+  function renderRecords() {
+    const isDon = state.tab === "don";
+    const rows = isDon ? state.donations : state.distributions;
+    const head = $("#rec-head");
+    head.replaceChildren(el("tr", {},
+      el("th", { text: "Tarih" }),
+      el("th", { text: isDon ? "Bağışçı" : "Yardım alan" }),
+      el("th", { text: "Kategori" }),
+      el("th", { class: "num", text: "Tutar" }),
+      el("th", { text: "Not" })));
+    const body = $("#rec-body");
+    body.replaceChildren();
+    const empty = $("#rec-empty");
+    empty.hidden = rows.length > 0;
+    empty.textContent = isDon ? "Henüz bağış kaydı yok." : "Henüz dağıtım kaydı yok.";
+    $("#panel table").hidden = rows.length === 0;
+    for (const r of rows.slice(0, 50)) {
+      body.append(el("tr", {},
+        el("td", { text: fmtDate(isDon ? r.donated_at : r.distributed_at) }),
+        el("td", { text: isDon ? r.donor_name : r.beneficiary }),
+        el("td", {}, el("span", { class: "chip", text: catName(r.category_id) })),
+        el("td", { class: "num", text: fmt(r.amount) }),
+        el("td", { class: "muted", text: r.note || "" })));
+    }
+  }
+
+  // ---- olaylar ------------------------------------------------------------
+  function selectTab(which) {
+    state.tab = which;
+    for (const id of ["don", "dist"]) {
+      const tab = $("#tab-" + id);
+      const on = id === which;
+      tab.setAttribute("aria-selected", String(on));
+      tab.tabIndex = on ? 0 : -1;
+    }
+    renderRecords();
+  }
+  $("#tab-don").addEventListener("click", () => selectTab("don"));
+  $("#tab-dist").addEventListener("click", () => selectTab("dist"));
+  $(".tabs").addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      const next = state.tab === "don" ? "dist" : "don";
+      selectTab(next);
+      $("#tab-" + next).focus();
+    }
+  });
+
+  async function submitForm(form, path, build, okMsg) {
+    const btn = $("button[type=submit]", form);
+    btn.disabled = true;
+    try {
+      await postJson(path, build(new FormData(form)));
+      form.reset();
+      toast(okMsg);
+      await loadAll();
+    } catch (e) {
+      toast(e.message, true);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  $("#form-cat").addEventListener("submit", (e) => {
+    e.preventDefault();
+    submitForm(e.target, "/categories", (f) => ({ name: f.get("name").trim() }), "Kategori eklendi");
+  });
+
+  $("#form-don").addEventListener("submit", (e) => {
+    e.preventDefault();
+    submitForm(e.target, "/donations", (f) => ({
+      donor_name: f.get("donor_name").trim(),
+      amount: parseFloat(f.get("amount")),
+      category_id: Number(f.get("category_id")),
+      note: f.get("note").trim() || null,
+    }), "Bağış kaydedildi");
+  });
+
+  $("#form-dist").addEventListener("submit", (e) => {
+    e.preventDefault();
+    submitForm(e.target, "/distributions", (f) => ({
+      beneficiary: f.get("beneficiary").trim(),
+      amount: parseFloat(f.get("amount")),
+      category_id: Number(f.get("category_id")),
+      note: f.get("note").trim() || null,
+    }), "Dağıtım kaydedildi");
+  });
+
+  $("#form-dist").addEventListener("input", updateDistHint);
+  $("#form-dist").addEventListener("reset", () => setTimeout(updateDistHint, 0));
+
+  selectTab("don");
+  loadAll();
+})();
+</script>
+</body>
+</html>

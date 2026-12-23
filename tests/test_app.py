@@ -70,3 +70,16 @@ def test_summary_balance(client):
     assert data["total_donated"] == 1000
     assert data["total_distributed"] == 400
     assert data["total_balance"] == 600
+
+
+def test_ui_page_served(client):
+    res = client.get("/ui")
+    assert res.status_code == 200
+    assert res.mimetype == "text/html"
+    assert "Bağış ve Yardım Takip Sistemi" in res.get_data(as_text=True)
+
+
+def test_root_points_to_ui(client):
+    res = client.get("/")
+    assert res.status_code == 200
+    assert res.get_json()["ui"] == "/ui"
