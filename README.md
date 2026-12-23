@@ -81,6 +81,9 @@ git push (main) ──► GitHub Actions: pytest ──► Docker build + health
 
 ## Bağlantılar
 
+ 
+ GitHub Projects panosu: https://github.com/users/zuleyhadegermenci/projects/1
+
 - Kanban panosu: https://trello.com/b/jNcWPvaE/bagis-takip-kanban
 - Canlı uygulama (Render): https://bagis-yardim-takip.onrender.com
 - Mimari: [docs/architecture.md](docs/architecture.md)
